@@ -7,6 +7,7 @@ import 'package:zadatci_app/supabase_izvor.dart';
 import 'forma_ekran.dart';
 import 'memorijski_izvor.dart';
 import 'statistika_ekran.dart';
+import 'zadatak.dart';
 import 'zadatci_izvor.dart';
 import 'zadatci_viewmodel.dart';
 
@@ -18,17 +19,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final ZadatciIzvor izvor;
   if (_supabaseUrl.isEmpty || _supabaseKljuc.isEmpty) {
-  izvor = MemorijskiIzvor();
+    izvor = MemorijskiIzvor();
   } else {
-  await Supabase.initialize(
-  url: _supabaseUrl,
-  publishableKey: _supabaseKljuc,
-  );
-  izvor = SupabaseIzvor(Supabase.instance.client);
+    await Supabase.initialize(
+      url: _supabaseUrl,
+      publishableKey: _supabaseKljuc,
+    );
+    izvor = SupabaseIzvor(Supabase.instance.client);
   }
- runApp(ZadatciApp(izvor: izvor));
+  runApp(ZadatciApp(izvor: izvor));
 }
-
 
 class ZadatciApp extends StatelessWidget {
   final ZadatciIzvor izvor;
@@ -86,6 +86,19 @@ class _ZadatciEkranState extends State<ZadatciEkran> {
     final uspjeh = await _vm.dodaj(naslov);
     if (!mounted) return;
     _poruka(uspjeh ? 'Dodano: $naslov' : _vm.poruka);
+  }
+
+  Future<void> _uredi(Zadatak zadatak) async {
+    final naslov = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FormaEkran(pocetniNaslov: zadatak.naslov),
+      ),
+    );
+    if (!mounted || naslov == null) return;
+    final uspjeh = await _vm.promijeniNaslov(zadatak.id, naslov);
+    if (!mounted) return;
+    _poruka(uspjeh ? 'Spremljene promjene' : _vm.poruka);
   }
 
   Future<void> _promijeni(int id) async {
@@ -152,34 +165,45 @@ class _ZadatciEkranState extends State<ZadatciEkran> {
                 ),
               );
             case Stanje.uspjeh:
-              if (_vm.zadatci.isEmpty) {
-                return const Center(child: Text('Nema zadataka'));
-              }
-              return ListView.builder(
-                itemCount: _vm.zadatci.length,
-                itemBuilder: (context, i) {
-                  final z = _vm.zadatci[i];
-                  return ListTile(
-                    leading: Checkbox(
-                      value: z.zavrsen,
-                      onChanged: (_) => _promijeni(z.id),
-                    ),
-                    title: Text(
-                      z.naslov,
-                      style: TextStyle(
-                        decoration: z.zavrsen
-                            ? TextDecoration.lineThrough
-                            : null,
+              return RefreshIndicator(
+                onRefresh: _vm.ucitaj,
+                child: _vm.zadatci.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(
+                            height: 300,
+                            child: Center(child: Text('Nema zadataka')),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: _vm.zadatci.length,
+                        itemBuilder: (context, i) {
+                          final z = _vm.zadatci[i];
+                          return ListTile(
+                            onLongPress: () => _uredi(z),
+                            leading: Checkbox(
+                              value: z.zavrsen,
+                              onChanged: (_) => _promijeni(z.id),
+                            ),
+                            title: Text(
+                              z.naslov,
+                              style: TextStyle(
+                                decoration: z.zavrsen
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              onPressed: () => _obrisi(z.id),
+                              tooltip: 'Obriši',
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          );
+                        },
                       ),
-                    ),
-                    trailing: IconButton(
-                      // TODO 4: pozovite _obrisi(z.id)
-                      onPressed: () => _obrisi(z.id),
-                      tooltip: 'Obriši',
-                      icon: const Icon(Icons.delete_outline),
-                    ),
-                  );
-                },
               );
           }
         },

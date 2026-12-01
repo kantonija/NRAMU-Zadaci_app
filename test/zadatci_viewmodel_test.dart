@@ -22,6 +22,10 @@ class KvarIzvor extends MemorijskiIzvor {
   @override
   Future<void> postaviZavrsen(int id, bool zavrsen) =>
       throw ZadatciException('Nema veze s poslužiteljem');
+
+  @override
+  Future<void> promijeniNaslov(int id, String naslov) =>
+      throw ZadatciException('Nema veze s poslužiteljem');
 }
 
 void main() {
@@ -65,6 +69,24 @@ void main() {
     await vm.ucitaj();
     expect(await vm.dodaj('Novi zadatak'), isFalse);
     expect(vm.ukupno, 4);
+    expect(vm.poruka, 'Nema veze s poslužiteljem');
+  });
+
+  test('promijeniNaslov ažurira naslov nakon uspjeha izvora', () async {
+    final vm = ZadatciViewModel(izvor());
+    await vm.ucitaj();
+
+    expect(await vm.promijeniNaslov(3, 'Uređeni zadatak'), isTrue);
+    expect(vm.zadatci.firstWhere((z) => z.id == 3).naslov, 'Uređeni zadatak');
+  });
+
+  test('promijeniNaslov ne mijenja popis kad izvor javi pogrešku', () async {
+    final vm = ZadatciViewModel(KvarIzvor());
+    await vm.ucitaj();
+    final prije = List<Zadatak>.of(vm.zadatci);
+
+    expect(await vm.promijeniNaslov(3, 'Uređeni zadatak'), isFalse);
+    expect(vm.zadatci, equals(prije));
     expect(vm.poruka, 'Nema veze s poslužiteljem');
   });
 

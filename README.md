@@ -83,3 +83,5 @@ ViewModel prvo čeka da izvor uspješno spremi promjenu, a tek onda ažurira lok
 publishable ključ je namijenjen klijentskoj aplikaciji, ali sam po sebi ne daje neograničen pristup bazi. Pristup redovima i operacijama ograničavaju Supabaseove RLS politike. secret ključ ima proširene ovlasti i zaobilazi RLS, zato ga ne smije biti u klijentskoj aplikaciji.
 
 Kad bi secret ključ završio u javnom repozitoriju, drugi bi ga mogli iskoristiti za pristup ili izmjene podataka mimo RLS pravila. Trebalo bi ga odmah opozvati i generirati novi.
+
+## Za izrdau ovog zadatka je korišten Supabase zbog nedostupnosti Oracle instance.
