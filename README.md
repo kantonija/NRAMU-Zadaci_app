@@ -66,3 +66,8 @@ Tri stvari koje u vježbi 3 radi ekran, a ne pripadaju njegovoj ulozi prikaza:
 ### Samostalna izmjena
 
 Dodala sam prekidač za filtriranje popisa tako da mogu prikazati samo nezavršene zadatke. Statistika i dalje računa sve zadatke. Te kada se pomakne zadatak da se ukloni s popisa.
+
+
+## Provjera razumijevanja 5
+
+Aplikacija bi prikazala prazan popis zadataka. Tablica ima uključen Row Level Security, a bez politike "anon cita" uloga anon kroz API ne smije čitati nijedan redak. Upit je sam po sebi valjan, pa baza ne vraća pogrešku, nego samo izostavlja retke koje politika ne dopušta i vraća prazan popis. Zato aplikacija ne može razlikovati "tablica je prazna" od "nemam pravo čitati", što otežava traženje uzroka.
