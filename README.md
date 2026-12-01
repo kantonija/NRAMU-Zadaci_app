@@ -68,6 +68,18 @@ Tri stvari koje u vježbi 3 radi ekran, a ne pripadaju njegovoj ulozi prikaza:
 Dodala sam prekidač za filtriranje popisa tako da mogu prikazati samo nezavršene zadatke. Statistika i dalje računa sve zadatke. Te kada se pomakne zadatak da se ukloni s popisa.
 
 
-## Provjera razumijevanja 5
+## Provjera razumijevanja 4
 
 Aplikacija bi prikazala prazan popis zadataka. Tablica ima uključen Row Level Security, a bez politike "anon cita" uloga anon kroz API ne smije čitati nijedan redak. Upit je sam po sebi valjan, pa baza ne vraća pogrešku, nego samo izostavlja retke koje politika ne dopušta i vraća prazan popis. Zato aplikacija ne može razlikovati "tablica je prazna" od "nemam pravo čitati", što otežava traženje uzroka.
+
+
+## Provjera razumijevanja 5
+
+ViewModel prvo čeka da izvor uspješno spremi promjenu, a tek onda ažurira lokalni popis. Tako ono što aplikacija prikazuje ostaje usklađeno s bazom. Kad bi prvo promijenio lokalni popis, a veza zatim pukla, korisnik bi vidio da je zadatak dodan, obrisan ili označen kao završen, iako se promjena nije spremila. Nakon ponovnog učitavanja prikaz bi se vratio na staro stanje.
+
+
+## Provjera razumijevanja 6
+
+publishable ključ je namijenjen klijentskoj aplikaciji, ali sam po sebi ne daje neograničen pristup bazi. Pristup redovima i operacijama ograničavaju Supabaseove RLS politike. secret ključ ima proširene ovlasti i zaobilazi RLS, zato ga ne smije biti u klijentskoj aplikaciji.
+
+Kad bi secret ključ završio u javnom repozitoriju, drugi bi ga mogli iskoristiti za pristup ili izmjene podataka mimo RLS pravila. Trebalo bi ga odmah opozvati i generirati novi.
